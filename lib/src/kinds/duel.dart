@@ -169,7 +169,16 @@ class _DuelViewState extends State<_DuelView> with SecondsTicker, Flash {
       if (net != null && net!.oppGone) setState(() => _resolve());
       return;
     }
-    if (between) return;
+    if (between) {
+      // Çevrimiçi: tur arası 8 sn sonra kendiliğinden geçer (dokunmayan
+      // oyuncu rakibini bekletmez).
+      if (net != null && ++_betweenSecs >= 8) {
+        _betweenSecs = 0;
+        _next();
+      }
+      return;
+    }
+    _betweenSecs = 0;
     if (elapsed >= p.roundTime) _endRound();
   }
 
@@ -213,6 +222,8 @@ class _DuelViewState extends State<_DuelView> with SecondsTicker, Flash {
       });
     }
   }
+
+  int _betweenSecs = 0;
 
   void _next() {
     if (waiting) return;
@@ -562,7 +573,15 @@ class _LnViewState extends State<_LnView> with SecondsTicker, Flash {
       if (net != null && net!.oppGone) setState(() => _resolve());
       return;
     }
-    if (between) return;
+    if (between) {
+      // Çevrimiçi: tur arası 8 sn sonra kendiliğinden geçer.
+      if (net != null && ++_betweenSecs >= 8) {
+        _betweenSecs = 0;
+        _next();
+      }
+      return;
+    }
+    _betweenSecs = 0;
     if (elapsed >= roundTime) _endRound();
   }
 
@@ -621,6 +640,8 @@ class _LnViewState extends State<_LnView> with SecondsTicker, Flash {
       });
     }
   }
+
+  int _betweenSecs = 0;
 
   void _next() {
     if (waiting) return;

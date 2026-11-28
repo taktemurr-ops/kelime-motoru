@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:studio_core/app/game_api.dart';
 import 'package:studio_core/app/services/audio.dart';
+import 'package:studio_core/app/turn_clock.dart';
 import 'package:studio_core/core/game_rules.dart';
 import 'package:studio_core/core/rng.dart';
 
@@ -460,6 +461,10 @@ class _BoardView extends StatefulWidget {
   State<_BoardView> createState() => _BoardViewState();
 }
 
+/// Çevrimiçi kelime tahtasında sıra süresi (kelime kurmak uzun sürer: 90 sn).
+/// Dolunca sıra pas geçilir; masa ilgilenmeyen bir oyuncu yüzünden beklemez.
+int kWordTurnSeconds = 90;
+
 class _BoardViewState extends State<_BoardView> with SecondsTicker, Flash {
   late BoardPuzzle p;
   late BoardRules rules;
@@ -543,7 +548,26 @@ class _BoardViewState extends State<_BoardView> with SecondsTicker, Flash {
   @override
   void dispose() {
     net?.unlisten(_onNet);
+    _turn.dispose();
     super.dispose();
+  }
+
+  late final TurnClock _turn = TurnClock(() {
+    if (mounted) setState(() {});
+  }, seconds: kWordTurnSeconds);
+
+  void _armTurn() {
+    if (net != null && mounted && !ended && myTurn) {
+      if (!_turn.running) {
+        _turn.start(() {
+          if (!mounted || ended || !myTurn) return;
+          setState(() => _act('X'));
+          _afterChange();
+        });
+      }
+    } else {
+      _turn.stop();
+    }
   }
 
   void _save() {
@@ -601,6 +625,7 @@ class _BoardViewState extends State<_BoardView> with SecondsTicker, Flash {
   void _act(String mv, {int? asSeat}) {
     final seat = asSeat ?? g.cur;
     final n = net;
+    if (seat == me) _turn.stop(byPlayer: true);
     pending.clear();
     selRack = null;
     if (n != null) {
@@ -617,7 +642,11 @@ class _BoardViewState extends State<_BoardView> with SecondsTicker, Flash {
   /// Sıra bilgisayardaysa oynat; oyun bittiyse bitir.
   void _afterChange() {
     if (!mounted || ended) return;
-    if (g.over) return _finish();
+    if (g.over) {
+      _turn.stop();
+      return _finish();
+    }
+    _armTurn();
     final cur = g.cur;
     if (!_isBot(cur) || _botBusy) return;
     final n = net;
@@ -801,9 +830,12 @@ class _BoardViewState extends State<_BoardView> with SecondsTicker, Flash {
       if (net != null || _localMulti)
         Text(
             myTurn
-                ? (_localMulti ? kt(lang, 'turnOf').replaceAll('{0}', seatName(g.cur)) : kt(lang, 'yourTurn'))
+                ? (_localMulti
+                    ? kt(lang, 'turnOf').replaceAll('{0}', seatName(g.cur))
+                    : '${kt(lang, 'yourTurn')}${_turn.running ? '  ⏱ ${_turn.left}' : ''}')
                 : kt(lang, 'turnOf').replaceAll('{0}', seatName(g.cur)),
-            style: const TextStyle(fontWeight: FontWeight.w800)),
+            key: const ValueKey('word-turn'),
+            style: TextStyle(fontWeight: FontWeight.w800, color: _turn.running && _turn.left <= 10 ? const Color(0xFFE0533D) : null)),
       if (lastMsg.isNotEmpty)
         Text(lastMsg, maxLines: 2, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
       Expanded(

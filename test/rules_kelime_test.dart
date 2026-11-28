@@ -94,6 +94,14 @@ void main() {
     expect(ar.words.contains('وقت'), isTrue);
   });
 
+  test('Arapça edat/zamir gibi işlev kelimeleri cevap olmaz ama kabul edilir', () {
+    final ar = Lexicon.of('ar');
+    for (final w in ['منك', 'فيه', 'كنتم', 'ادري', 'هذا', 'لكن']) {
+      expect(ar.words.contains(w), isFalse, reason: w);
+    }
+    expect(ar.has('فيه'), isTrue);
+  });
+
   test('Türkçe büyük harf: i→İ, ı→I; hemze ve sonek harfleri', () {
     expect(upLetter('i', 'tr'), 'İ');
     expect(upLetter('ı', 'tr'), 'I');

@@ -62,6 +62,7 @@ import 'data/accept_ur.dart';
 import 'data/accept_ja.dart';
 import 'data/blocklist.dart';
 import 'data/no_answer.dart';
+import 'data/no_answer_morph.dart';
 import 'tiles.dart';
 
 /// Harf alfabesiyle yazılan diller: harf taşlı, klavyeli ve ızgaralı bütün
@@ -141,7 +142,7 @@ bool isBlockedWord(String natural, String lang) {
 /// ad listesi de eklenir. Biçim: [foldWord] ile sadeleştirilmiş.
 Set<String> noAnswerSet(String lang) {
   final out = <String>{};
-  for (final s in [_noAnswer[lang], kNoAnswerWords[lang], if (_latin.contains(lang) && lang != 'en') kNoAnswerNames]) {
+  for (final s in [_noAnswer[lang], kNoAnswerWords[lang], kNoAnswerMorph[lang], if (_latin.contains(lang) && lang != 'en') kNoAnswerNames]) {
     for (final w in (s ?? '').split(' ')) {
       if (w.isNotEmpty) out.add(foldWord(w, lang));
     }

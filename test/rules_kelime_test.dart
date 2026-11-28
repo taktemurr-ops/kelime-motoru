@@ -54,6 +54,24 @@ void main() {
     expect(Lexicon.of('nl').words.contains('ben'), isTrue); // (ik) ben
   });
 
+  test('Türkçe ve Arapça çekimli biçimler cevap olmaz ama kabul edilir', () {
+    final tr = Lexicon.of('tr');
+    for (final w in ['olmuş', 'etmiş', 'gidip', 'yapacak', 'kitaplar']) {
+      expect(tr.words.contains(w), isFalse, reason: w);
+    }
+    expect(tr.has('olmuş'), isTrue);
+    for (final w in ['kadın', 'emir', 'kalem', 'araba', 'kitap']) {
+      expect(tr.words.contains(w), isTrue, reason: w);
+    }
+    final ar = Lexicon.of('ar');
+    for (final w in ['ساكون', 'لانني', 'لهذا', 'والان']) {
+      expect(ar.words.contains(w), isFalse, reason: w);
+    }
+    for (final w in ['كتاب', 'واحد', 'سيارة']) {
+      expect(ar.words.contains(w), isTrue, reason: w);
+    }
+  });
+
   test('Arapçada belirlik takılı biçim cevap olmaz, kökü olur', () {
     final ar = Lexicon.of('ar');
     expect(ar.words.where((w) => w.length >= 5 && w.startsWith('ال')), isEmpty);

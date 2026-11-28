@@ -72,6 +72,21 @@ void main() {
     }
   });
 
+  test('öbür 25 dil: kaba kelime engeli ve özel ad süzgeci', () {
+    const bad = {'fr': ['baise', 'garce'], 'it': ['pene'], 'pt': ['puto'], 'nl': ['trut'], 'cs': ['děvka'], 'he': ['כלבה'], 'ms': ['tahi']};
+    for (final e in bad.entries) {
+      for (final w in e.value) {
+        expect(Lexicon.of(e.key).has(w), isFalse, reason: '${e.key}: $w');
+      }
+    }
+    const names = {'fr': ['diane', 'tommy'], 'nl': ['donna'], 'pl': ['donna'], 'uk': ['джек'], 'fa': ['سارا'], 'fil': ['http']};
+    for (final e in names.entries) {
+      for (final w in e.value) {
+        expect(Lexicon.of(e.key).words.contains(w), isFalse, reason: '${e.key}: $w');
+      }
+    }
+  });
+
   test('Arapçada belirlik takılı biçim cevap olmaz, kökü olur', () {
     final ar = Lexicon.of('ar');
     expect(ar.words.where((w) => w.length >= 5 && w.startsWith('ال')), isEmpty);

@@ -364,7 +364,7 @@ class Lexicon {
     for (final w0 in (_raw[lang] ?? '').split(' ')) {
       if (w0.isEmpty) continue;
       if (isBlockedWord(lang == 'vi' ? w0.replaceAll('+', '_') : w0.replaceAll('+', ''), lang)) continue;
-      if (noAns.contains(lang == 'vi' ? w0.replaceAll('+', ' ') : w0.replaceAll('+', ''))) continue;
+      if (noAns.contains(lang == 'vi' ? w0.replaceAll('+', '_') : w0.replaceAll('+', ''))) continue;
       String w;
       if (coded) {
         final b = StringBuffer();

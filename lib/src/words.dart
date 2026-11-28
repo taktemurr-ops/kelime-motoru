@@ -61,6 +61,7 @@ import 'data/accept_he.dart';
 import 'data/accept_ur.dart';
 import 'data/accept_ja.dart';
 import 'data/blocklist.dart';
+import 'data/no_answer.dart';
 import 'tiles.dart';
 
 /// Harf alfabesiyle yazılan diller: harf taşlı, klavyeli ve ızgaralı bütün
@@ -133,6 +134,26 @@ bool isBlockedWord(String natural, String lang) {
   }
   return false;
 }
+
+/// Cevap olarak seçilmeyen (ama girildiğinde kabul edilen) kelimeler:
+/// argo kısaltmalar, özel adlar, din adları, kaba/argo, cinsellik, alkol ve
+/// uyuşturucu, ağır şiddet, altyazı izleri. Latin harfli dillerde ortak özel
+/// ad listesi de eklenir. Biçim: [foldWord] ile sadeleştirilmiş.
+Set<String> noAnswerSet(String lang) {
+  final out = <String>{};
+  for (final s in [_noAnswer[lang], kNoAnswerWords[lang], if (_latin.contains(lang) && lang != 'en') kNoAnswerNames]) {
+    for (final w in (s ?? '').split(' ')) {
+      if (w.isNotEmpty) out.add(foldWord(w, lang));
+    }
+  }
+  return out;
+}
+
+const _latin = {'tr', 'en', 'de', 'es', 'fr', 'it', 'pt', 'nl', 'sv', 'da', 'nb', 'pl', 'cs', 'ro', 'hu', 'fi', 'id', 'ms', 'fil'};
+
+/// Arapçada "ال" (belirlik takısı) ile başlayan biçim: Wordle türü oyunlarda
+/// cevap olmaz (kök kelime ayrıca listede var), girildiğinde kabul edilir.
+bool _arabicArticle(String w, String lang) => lang == 'ar' && w.length >= 5 && w.startsWith('ال');
 
 /// Taş dillerinde içerikte geçip kelime listesinde olmayan taşlar.
 const Map<String, String> _extraTiles = {'vi': tilesVi, 'hi': tilesHi, 'bn': tilesBn, 'th': tilesTh};
@@ -295,12 +316,12 @@ class Lexicon {
     final seen = <String>{};
     final list = <String>[];
     final extra = <String>{};
-    final noAns = (_noAnswer[lang] ?? '').split(' ').toSet();
+    final noAns = noAnswerSet(lang);
     for (final w0 in (_raw[lang] ?? '').split(' ')) {
       if (w0.isEmpty) continue;
       final w = foldWord(w0, lang);
       if (w.length < 3 || isBlockedWord(w, lang)) continue;
-      if (noAns.contains(w)) {
+      if (noAns.contains(w) || _arabicArticle(w, lang)) {
         extra.add(w);
         continue;
       }
@@ -337,10 +358,12 @@ class Lexicon {
     final text = <String, String>{}, code = <String, String>{}, natural = <String, String>{};
     final seen = <String>{};
     final list = <String>[];
+    final noAns = noAnswerSet(lang);
     var next = 0xE000;
     for (final w0 in (_raw[lang] ?? '').split(' ')) {
       if (w0.isEmpty) continue;
       if (isBlockedWord(lang == 'vi' ? w0.replaceAll('+', '_') : w0.replaceAll('+', ''), lang)) continue;
+      if (noAns.contains(lang == 'vi' ? w0.replaceAll('+', ' ') : w0.replaceAll('+', ''))) continue;
       String w;
       if (coded) {
         final b = StringBuffer();

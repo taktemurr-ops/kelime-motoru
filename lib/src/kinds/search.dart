@@ -20,6 +20,41 @@ class SearchPuzzle extends WPuzzle {
   const SearchPuzzle(this.w, this.h, this.grid, this.words, this.place);
 }
 
+/// Rastgele dolgu harfleri herhangi bir yönde uygunsuz bir kelime
+/// oluşturmasın (piyasadaki kelime avı oyunlarının yaptığı gibi): böyle bir
+/// dizinin dolgu hücreleri yeniden çekilir. Gizli kelimelerin hücreleri
+/// ([fixed]) değişmez. Kaç dizi kaldığını döndürür (testler için).
+int scrubGrid(List<String> grid, int size, Set<int> fixed, Lexicon lx, SeededRandom r, {int passes = 30}) {
+  var bad = 0;
+  for (var pass = 0; pass < passes; pass++) {
+    bad = 0;
+    for (var s = 0; s < grid.length; s++) {
+      for (final d in kDirs8) {
+        final b = StringBuffer();
+        final cells = <int>[];
+        var x = s % size, y = s ~/ size;
+        for (var k = 0; k < 8 && x >= 0 && y >= 0 && x < size && y < size; k++) {
+          cells.add(y * size + x);
+          b.write(grid[y * size + x]);
+          x += d[0];
+          y += d[1];
+          if (cells.length >= 3 && isBlockedWord(b.toString(), lx.lang)) {
+            final free = cells.where((c) => !fixed.contains(c)).toList();
+            if (free.isEmpty) continue;
+            bad++;
+            for (final c in free) {
+              grid[c] = lx.randomLetter(r);
+            }
+            break;
+          }
+        }
+      }
+    }
+    if (bad == 0) break;
+  }
+  return bad;
+}
+
 const kDirs8 = [
   [1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1],
 ];
@@ -64,9 +99,11 @@ class SearchKind extends WordKind {
       place.add([y0 * size + x0, dir]);
     }
     if (words.length < count) return null;
+    final fixed = <int>{for (var i = 0; i < grid.length; i++) if (grid[i].isNotEmpty) i};
     for (var i = 0; i < grid.length; i++) {
       if (grid[i].isEmpty) grid[i] = lx.randomLetter(r);
     }
+    if (!lx.tiled) scrubGrid(grid, size, fixed, lx, r);
     return SearchPuzzle(size, size, grid, words, place);
   }
 

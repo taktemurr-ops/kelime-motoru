@@ -321,7 +321,8 @@ class WordPlay {
   void win({int score = 0, int stars = 3, int seconds = 0, int moves = 0, int hints = 0, Map<String, int> stats = const {}}) {
     ctx.finish(RoundResult(
       won: true,
-      score: score,
+      // İpucu/hata cezaları puanı eksiye düşürmesin: kazanılan bölüm en az 10 puan.
+      score: score < 10 ? 10 : score,
       stars: stars.clamp(1, 3),
       seconds: seconds,
       moves: moves,
@@ -331,7 +332,7 @@ class WordPlay {
   }
 
   void lose({int score = 0, int seconds = 0, int moves = 0, int hints = 0, Map<String, int> stats = const {}, String? headline}) {
-    ctx.finish(RoundResult(won: false, score: score, seconds: seconds, moves: moves, hintsUsed: hints, gameStats: stats, headline: headline));
+    ctx.finish(RoundResult(won: false, score: score < 0 ? 0 : score, seconds: seconds, moves: moves, hintsUsed: hints, gameStats: stats, headline: headline));
   }
 }
 

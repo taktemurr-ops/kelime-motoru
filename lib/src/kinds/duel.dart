@@ -211,7 +211,11 @@ class _DuelViewState extends State<_DuelView> with SecondsTicker, Flash {
         final h = '${kt(play.lang, 'you')} $myTotal — ${kt(play.lang, 'rival')} $botTotal';
         final n = net;
         if (n != null) n.finish(myTotal > botTotal ? n.me : (myTotal < botTotal ? n.opp : -1));
-        if (myTotal >= botTotal) {
+        // Çevrimiçi berabere: iki cihaz da "kazandın" göstermesin.
+        if (n != null && myTotal == botTotal) {
+          play.ctx.sfx(Sfx.tap);
+          play.lose(score: myTotal * 10, seconds: seconds, headline: '${kt(play.lang, 'draw')} · $h');
+        } else if (myTotal >= botTotal) {
           play.ctx.sfx(Sfx.win);
           final margin = myTotal - botTotal;
           play.win(score: myTotal * 10, stars: margin > botTotal * 0.3 ? 3 : (margin > 5 ? 2 : 1), seconds: seconds, stats: {'words_found': found.length});
@@ -630,7 +634,10 @@ class _LnViewState extends State<_LnView> with SecondsTicker, Flash {
         if (!mounted) return;
         final n = net;
         if (n != null) n.finish(me > bot ? n.me : (me < bot ? n.opp : -1));
-        if (me >= bot) {
+        if (n != null && me == bot) {
+          play.ctx.sfx(Sfx.tap);
+          play.lose(score: me * 20, seconds: seconds, headline: '${kt(play.lang, 'draw')} · ${kt(play.lang, 'you')} $me — ${kt(play.lang, 'rival')} $bot');
+        } else if (me >= bot) {
           play.ctx.sfx(Sfx.win);
           play.win(score: me * 20, stars: me - bot >= 10 ? 3 : (me - bot >= 4 ? 2 : 1), seconds: seconds, stats: {'words_found': 2});
         } else {

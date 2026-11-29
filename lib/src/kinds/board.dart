@@ -53,6 +53,9 @@ class BoardPuzzle extends WPuzzle {
 
 class BoardKind extends WordKind {
   @override
+  bool get turnBased => true;
+
+  @override
   String get id => 'kelime-kurma';
   const BoardKind();
 
@@ -648,6 +651,8 @@ class _BoardViewState extends State<_BoardView> with SecondsTicker, Flash {
     }
     _armTurn();
     final cur = g.cur;
+    // Sıra bekletmeli maç: sıradaki koltuk bildirilir ("sıra sende").
+    if (net != null) play.ctx.reportTurn(cur);
     if (!_isBot(cur) || _botBusy) return;
     final n = net;
     if (n != null && !n.isHost) return;

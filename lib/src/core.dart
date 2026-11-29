@@ -62,6 +62,10 @@ abstract class WordKind {
   /// Bir masada en çok kaç kişi (aynı cihazda ya da çevrimiçi) oynayabilir.
   int get maxPlayers => players;
 
+  /// Sıra tabanlı, süresiz oynanabilen tür (Kelime Tahtası): sıra bekletmeli
+  /// arkadaş maçı ve internetsiz yerel ağ masası açılır.
+  bool get turnBased => false;
+
   List<GameStat> get stats => const [
         GameStat('rounds_won', 'Kazanılan bölüm', 'Levels won', scale: 10),
         GameStat('words_found', 'Bulunan kelime', 'Words found', scale: 200),
@@ -114,6 +118,12 @@ class WordRules extends GameRules<WLevel> {
   /// karşı", aynı cihazda oyun ve "Çevrimiçi masa" sunar.
   @override
   int get localPlayers => kindFor(5).maxPlayers;
+
+  @override
+  bool get asyncPlay => kindFor(5).turnBased && kindFor(5).players >= 2;
+
+  @override
+  bool get nearbyPlay => asyncPlay;
 
   @override
   List<int> get onlineSeatChoices {

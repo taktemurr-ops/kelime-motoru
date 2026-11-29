@@ -247,7 +247,7 @@ class _TravelViewState extends State<TravelView> with SecondsTicker, Flash {
             }
           });
         },
-        child: CustomPaint(painter: _WheelPainter(this, s)),
+        child: CustomPaint(painter: _WheelPainter(this, s, DefaultTextStyle.of(context).style)),
       ),
     );
   }
@@ -272,7 +272,9 @@ class _TravelViewState extends State<TravelView> with SecondsTicker, Flash {
       flashLine(),
       Expanded(
         child: LayoutBuilder(builder: (context, box) {
-          final cs = math.min(46.0, math.min((box.maxWidth - 24) / t.w, (box.maxHeight - 8) / t.h));
+          final cs = math.min(box.maxWidth > 700 ? 58.0 : 46.0, math.min((box.maxWidth - 24) / t.w, (box.maxHeight - 8) / t.h));
+          // Sağdan sola yazılan dillerde yatay kelimeler sağdan sola okunur.
+          final rtl = const {'ar', 'fa', 'he', 'ur'}.contains(lx.lang);
           return Center(
             child: SizedBox(
               width: cs * t.w,
@@ -281,7 +283,7 @@ class _TravelViewState extends State<TravelView> with SecondsTicker, Flash {
                 for (var i = 0; i < cells.length; i++)
                   if (cells[i].isNotEmpty)
                     Positioned(
-                      left: (i % t.w) * cs,
+                      left: (rtl ? t.w - 1 - i % t.w : i % t.w) * cs,
                       top: (i ~/ t.w) * cs,
                       child: Padding(
                         padding: const EdgeInsets.all(1.5),
@@ -308,7 +310,7 @@ class _TravelViewState extends State<TravelView> with SecondsTicker, Flash {
         ),
       ),
       LayoutBuilder(builder: (context, box) {
-        final side = math.min(260.0, math.min(box.maxWidth - 120, MediaQuery.sizeOf(context).height * 0.3));
+        final side = math.min(300.0, math.min(box.maxWidth - 120, MediaQuery.sizeOf(context).height * 0.3));
         return Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -340,7 +342,8 @@ class _TravelViewState extends State<TravelView> with SecondsTicker, Flash {
 class _WheelPainter extends CustomPainter {
   final _TravelViewState st;
   final Size s;
-  _WheelPainter(this.st, this.s);
+  final TextStyle base;
+  _WheelPainter(this.st, this.s, this.base);
 
   @override
   void paint(Canvas c, Size size) {
@@ -372,7 +375,7 @@ class _WheelPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
             text: st.lx.upCh(st.wheel[i]),
-            style: TextStyle(fontSize: rr * (st.lx.tiled ? 0.8 : 1.15), fontWeight: FontWeight.w900, color: on ? Colors.white : const Color(0xFF243142))),
+            style: base.copyWith(fontSize: rr * (st.lx.tiled ? 0.8 : 1.15), fontWeight: FontWeight.w900, color: on ? Colors.white : const Color(0xFF243142), height: 1.0)),
         textDirection: TextDirection.ltr,
       )..layout(maxWidth: rr * 2.4);
       tp.paint(c, pos[i] - Offset(tp.width / 2, tp.height / 2));

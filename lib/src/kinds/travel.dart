@@ -115,7 +115,7 @@ class _TravelViewState extends State<TravelView> with SecondsTicker, Flash {
   void _checkWin() {
     if (ended || !t.slots.every(_slotDone)) return;
     ended = true;
-    play.sfx(Sfx.win);
+    play.ctx.sfx(Sfx.win);
     final stars = hints == 0 ? 3 : (hints <= 2 ? 2 : 1);
     Future.delayed(const Duration(milliseconds: 900), () {
       if (!mounted) return;
@@ -140,19 +140,19 @@ class _TravelViewState extends State<TravelView> with SecondsTicker, Flash {
         flash(tgT(lang, 'tg_have'));
       } else {
         found.add(w);
-        play.sfx(Sfx.place);
+        play.ctx.sfx(Sfx.place);
         _checkWin();
       }
     } else if (w.length >= minLen && (t.bonus.contains(w) || lx.has(w))) {
       if (bonus.add(w)) {
         flash(tgT(lang, 'tg_bonus'));
-        play.sfx(Sfx.tap);
+        play.ctx.sfx(Sfx.tap);
       } else {
         flash(tgT(lang, 'tg_have'));
       }
     } else if (w.length > 1) {
       flash(tgT(lang, 'tg_no'));
-      play.sfx(Sfx.error);
+      play.ctx.sfx(Sfx.error);
     }
     _save();
     setState(() {});
@@ -216,7 +216,7 @@ class _TravelViewState extends State<TravelView> with SecondsTicker, Flash {
         picked.removeLast();
       } else if (!picked.contains(i)) {
         picked.add(i);
-        play.sfx(Sfx.tap);
+        play.ctx.sfx(Sfx.tap);
       }
     }
     setState(() {});

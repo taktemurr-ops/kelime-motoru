@@ -4,7 +4,7 @@
 # Çıktı: kelime-motoru/lib/src/data/words_<dil>.dart (sıklık sırasıyla, boşlukla ayrılmış).
 import os, re, unicodedata, json
 R = os.path.dirname(os.path.abspath(__file__)) + '/raw'
-OUT = '/home/claude/kelime-motoru/lib/src/data'
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib', 'src', 'data')
 os.makedirs(OUT, exist_ok=True)
 
 ALPHA = {

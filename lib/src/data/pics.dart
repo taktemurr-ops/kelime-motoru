@@ -1,5 +1,5 @@
 // Dört Resim Bir Kelime: kavramlar (33 dil) ve simgeleri.
-// Üretici: /home/claude/proto/ek4/kelime_pics.py — elle düzenlemeyin.
+// Üretici: proto/ek4/kelime_pics.py — elle düzenlemeyin.
 // Görseller Material simgeleridir (kodla çizilen glifler); kelimeler stüdyonun kendi listesi.
 import 'package:flutter/material.dart';
 

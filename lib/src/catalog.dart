@@ -11,6 +11,7 @@ import 'kinds/paths.dart';
 import 'kinds/quiz.dart';
 import 'kinds/search.dart';
 import 'kinds/theme.dart';
+import 'kinds/travel.dart';
 import 'kinds/turns.dart';
 
 /// Kelime oyunu türleri (tür kimliği → tür).
@@ -59,6 +60,8 @@ const Map<String, WordKind> kWordKinds = {
   'tahmin-dortlu': GuessKind('tahmin-dortlu', boards: 4),
   'tahmin-sekizli': GuessKind('tahmin-sekizli', boards: 8),
   'tahmin-zor': GuessKind('tahmin-zor', hard: true),
+  // 6. tur
+  'sozcuk-gezgini': TravelKind(),
 };
 
 /// Oyun deposu için kurallar.

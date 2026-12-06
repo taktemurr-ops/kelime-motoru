@@ -7,6 +7,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:studio_core/app/game_skin.dart';
 import 'package:studio_core/app/studio_look.dart';
 
 /// Zemin deseni.
@@ -46,8 +47,14 @@ class WordSkin {
   double get _s => _h.saturation < 0.2 ? 0.35 : _h.saturation.clamp(0.35, 0.8);
 
   /// Oyun alanının zemin renkleri (koyu: paneller ve taşlar öne çıkar).
-  List<Color> get backdrop =>
-      [_dim(_c(_s * 0.8, 0.24, -10), 0.025), _dim(_c(_s * 0.85, 0.14, -4), 0.012), _dim(_c(_s * 0.9, 0.07), 0.005)];
+  /// Merkez teması tanımlıysa ([GameSkin.current]) zemin merkezin çuha
+  /// tonlarına yaklaşır; oyunun tonu ve koyuluk sınırı korunur (yalnız görünüm).
+  List<Color> get backdrop {
+    final own = [_c(_s * 0.8, 0.24, -10), _c(_s * 0.85, 0.14, -4), _c(_s * 0.9, 0.07)];
+    final hub = GameSkin.current?.felt;
+    final base = hub == null || hub.length < 3 ? own : [for (var i = 0; i < 3; i++) Color.lerp(own[i], hub[i], 0.55)!];
+    return [_dim(base[0], 0.025), _dim(base[1], 0.012), _dim(base[2], 0.005)];
+  }
 
   /// Rengi, parlaklığı merkezin koyu zemini kadar olana dek karartır: açık
   /// tonlu oyunlarda (sarı, camgöbeği) de yazılar ve takım renkleri okunur kalır.
